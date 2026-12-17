@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation"
 import { PencilIcon, MoreHorizontalIcon, PinIcon, PinOffIcon, PlusIcon, Trash2Icon } from "lucide-react"
 
 import { UserButton } from "@clerk/nextjs"
-import { useTheme } from "next-themes"
+import { useTheme } from "@teispace/next-themes";
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 
@@ -54,7 +54,7 @@ import { cn } from "@/lib/utils"
                             <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-sm text-primary">
                                 c
                             </span>
-                            <span>ChatGPT</span>
+                            <span>Cognify</span>
 
                         </SidebarMenuButton>
                     </SidebarMenuItem>

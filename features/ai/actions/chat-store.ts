@@ -24,7 +24,6 @@ function toUIMessageParts(
 
   return [{ type: "text", text: content }];
 }
-
 /**
  * Loads all messages for a conversation from the database as AI SDK `UIMessage`s.
  *

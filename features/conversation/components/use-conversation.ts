@@ -1,91 +1,90 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { queryKeys } from "../utils/query-keys";
 
+import {
+  createConversation,
+  updateConversation,
+  deleteConversation,
+  listConversations,
+} from "../actions/conversation-action";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useRouter } from "next/navigation"
-import {toast} from "sonner"
-import { queryKeys } from "../hooks/query-keys"
+export function useConvesation() {
+  return useQuery({
+    queryKey: queryKeys.conversations.all,
+    queryFn: () => listConversations(),
+  });
+}
 
-import { 
-    createConversation, 
-    updateConversation,
-    deleteConversation,
-    listConversations
- } from "../actions/conversation-action"
+export function useCreateConversation() {
+  const queryClient = useQueryClient();
+  const router = useRouter();
 
-
- export function useConvesation(){
-    return useQuery({
+  return useMutation({
+    mutationFn: (title?: string) => createConversation(title),
+    onSuccess: (conversatin) => {
+      void queryClient.invalidateQueries({
         queryKey: queryKeys.conversations.all,
-        queryFn : () => listConversations()
-    })
- }
+      });
 
- export function useCreateConversation(){
-    const queryClient = useQueryClient()
-    const router = useRouter();
+      router.push(`/c/${conversatin.id}`);
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || "Could not create chat");
+    },
+  });
+}
 
-    return useMutation({
-        mutationFn: (title?: string)=> createConversation(title),
-        onSuccess : (conversatin)=> {
-            void queryClient.invalidateQueries({
-                queryKey : queryKeys.conversations.all
-            });
+export function useUpdateConversation() {
+  const queryClient = useQueryClient();
 
-            router.push(`/c/${conversatin.id}`)
-        },
-        onError: (error: Error) => {
-            toast.error(error.message || "Could not create chat")
-        }
-    })
- }
+  return useMutation({
+    mutationFn: ({
+      id,
+      ...data
+    }: {
+      id: string;
+      title?: string;
+      isPinned?: boolean;
+      isArchived?: boolean;
+    }) => updateConversation(id, data),
+    onSuccess: (conversation) => {
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.conversations.all,
+      });
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.conversations.detail(conversation.id),
+      });
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || "Could not update chat");
+    },
+  });
+}
 
- export function useUpdateConversation(){
-    const queryClient = useQueryClient(); 
+export function uesDeleteConversation(activeId?: string) {
+  const queryClient = useQueryClient();
+  const router = useRouter();
 
-    return useMutation({
-        mutationFn : ({id,...data}:{
-            id: string;
-            title?: string;
-            isPinned?: boolean;
-            isArchived?: boolean;
-        })=>updateConversation(id,data),
-        onSuccess : (conversation) => {
-            void queryClient.invalidateQueries({
-                queryKey: queryKeys.conversations.all,
-            });
-            void queryClient.invalidateQueries({
-                queryKey: queryKeys.conversations.details(conversation.id)
-            })
-        },
-        onError: (error: Error)=>{
-            toast.error(error.message || "Could not update chat");
-        }
-    })
- }
+  return useMutation({
+    mutationFn: (id: string) => deleteConversation(id),
+    onSuccess: ({ id }) => {
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.conversations.all,
+      });
+      queryClient.removeQueries({
+        queryKey: queryKeys.messages.byConversation(id),
+      });
 
- export function uesDeleteConversation(activeId?: string){
-    const  queryClient = useQueryClient();
-    const router = useRouter();
+      if (activeId === id) {
+        router.push("/");
+      }
 
-    return useMutation({
-        mutationFn : (id:string)=> deleteConversation(id),
-        onSuccess: ({id}) => {
-            void queryClient.invalidateQueries({
-                queryKey: queryKeys.conversations.all
-            });
-            queryClient.removeQueries({
-                queryKey: queryKeys.messages.byConversation(id)
-            })
-
-            if(activeId === id){
-                router.push("/");
-            }
-
-            toast.success("Chat deleted");
-        },
-        onError: (error: Error) => {
-            toast.error(error.message || "Could not delete chat");
-        }
-    })
-
- }
+      toast.success("Chat deleted");
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || "Could not delete chat");
+    },
+  });
+}
