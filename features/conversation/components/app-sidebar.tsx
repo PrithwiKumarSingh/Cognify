@@ -51,10 +51,10 @@ import { cn } from "@/lib/utils"
                             className=" font-semibold tracking-tight"
                             render={<Link href="/"/>}
                         >
-                            <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-sm text-primary">
-                                c
+                            <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-2xl font-bold text-ternary  ">
+                                C
                             </span>
-                            <span>Cognify</span>
+                            <span className="text-xl font-bold">Cognify</span>
 
                         </SidebarMenuButton>
                     </SidebarMenuItem>
